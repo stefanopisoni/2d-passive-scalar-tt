@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.7)  25 NOV 2026 17:34
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.7)  29 NOV 2026 14:46
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -854,37 +854,37 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 File: figures/kraichnan_validation.png Graphic file (type png)
 <use figures/kraichnan_validation.png>
 Package pdftex.def Info: figures/kraichnan_validation.png  used on input line 5
-67.
+69.
 (pdftex.def)             Requested size: 484.49844pt x 263.46739pt.
 
-Underfull \hbox (badness 1043) in paragraph at lines 591--591
+Underfull \hbox (badness 1043) in paragraph at lines 593--593
 \OMS/cmsy/m/n/9 f\OT1/cmr/m/n/9 0\OML/cmm/m/it/9 :\OT1/cmr/m/n/9 5\OML/cmm/m/it
 /9 ; \OT1/cmr/m/n/9 0\OML/cmm/m/it/9 :\OT1/cmr/m/n/9 25\OMS/cmsy/m/n/9 g$\OT1/c
 mr/m/n/9 , two time steps,
  []
 
 
-Underfull \hbox (badness 2384) in paragraph at lines 591--591
+Underfull \hbox (badness 2384) in paragraph at lines 593--593
 \OT1/cmr/m/n/9 duce Kraich-nan's ex-act spec-
  []
 
 
-Underfull \hbox (badness 4168) in paragraph at lines 592--592
+Underfull \hbox (badness 4168) in paragraph at lines 594--594
 []\OT1/cmr/m/n/9 TT vs dense twin, same
  []
 
 
-Underfull \hbox (badness 3364) in paragraph at lines 594--594
+Underfull \hbox (badness 3364) in paragraph at lines 596--596
 []\OT1/cmr/m/n/9 4. Hy-brid vs
  []
 
 
-Underfull \hbox (badness 3758) in paragraph at lines 595--595
+Underfull \hbox (badness 3758) in paragraph at lines 597--597
 []$\OT1/cmr/m/n/9 256[]$, same lad-ders, plain
  []
 
 
-Underfull \hbox (badness 1292) in paragraph at lines 595--596
+Underfull \hbox (badness 1292) in paragraph at lines 597--598
 []\OT1/cmr/m/n/9 Decides whether ear-lier cam-
  []
 
@@ -936,7 +936,7 @@ nts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/texmf-dist/fon
 ts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf-dist/fonts
 /type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-dist/fonts/t
 ype1/public/cm-super/sfrm1000.pfb>
-Output written on recap_time_evolution.pdf (10 pages, 852116 bytes).
+Output written on recap_time_evolution.pdf (10 pages, 852198 bytes).
 PDF statistics:
  384 PDF objects out of 1000 (max. 8388607)
  303 compressed objects within 4 object streams

@@ -285,18 +285,19 @@ def hold_stats():
             (int(m[4]), stats(d)))
     keys = sorted(groups)
     fig, axs = plt.subplots(len(keys), 5, figsize=(17, 3.2 * len(keys)), squeeze=False)
-    print("\nstatistics, second-half averages, TT / reference: "
-          "F(r) = S4/S2^2 at r = 2, 4, 8; S2(2); variance; dissipation kappa<|grad|^2>")
+    print("\nstatistics, second-half averages, TT / reference: F(r) = S4/S2^2 at "
+          "r = 1, 2, 4, 8; S2 at r = 1, 2, 8, 32; variance. S2(1) is the dissipation "
+          "of the scheme (5-point Laplacian), so a stationary run under the budget "
+          "rule must have S2(1) = 1")
     for row, (L, tag) in enumerate(keys):
         g = {N: sorted(v, key=lambda x: x[0]) for N, v in groups[(L, tag)].items()}
         print(f"\n{2**L}^2 {tag}:")
         for N, rs in sorted(g.items()):
             for bd, s in rs:
                 print(f"  N={N:2d} chi={bd:3d} rho={s['rho']:.4f}  F: "
-                      + " ".join(f"{at_r(s, 'F', r):.3f}" for r in (2, 4, 8))
-                      + f"  S2(2): {at_r(s, 'S2', 2):.3f}"
-                      f"  var: {s['tt']['var'] / s['ref']['var']:.3f}"
-                      f"  diss: {s['tt']['chi'] / s['ref']['chi']:.3f}")
+                      + " ".join(f"{at_r(s, 'F', r):.3f}" for r in (1, 2, 4, 8))
+                      + "  S2: " + " ".join(f"{at_r(s, 'S2', r):.3f}" for r in (1, 2, 8, 32))
+                      + f"  var: {s['tt']['var'] / s['ref']['var']:.3f}")
             rho = [s["rho"] for _, s in rs]
             for a, (key, r) in zip(axs[row][:3], (("F", 2), ("F", 8), ("S2", 2))):
                 a.semilogx(rho, [at_r(s, key, r) for _, s in rs], "o-",
@@ -366,7 +367,7 @@ def policy_compare():
                 ys = ([u["err"] for _, _, u in rs],
                       [s["tt"]["var"] / s["ref"]["var"] for _, s, _ in rs],
                       [at_r(s, "F", 2) for _, s, _ in rs],
-                      [s["tt"]["chi"] / s["ref"]["chi"] for _, s, _ in rs])
+                      [at_r(s, "S2", 1) for _, s, _ in rs])
                 for a, y in zip(axs[row], ys):
                     a.semilogx(rho, y, ls=ls, marker=mk, color=N_COLOR[N], ms=3.5,
                                mfc="none" if name == "plain" else None,
@@ -374,10 +375,12 @@ def policy_compare():
                 for (bd, s, u) in rs:
                     print(f"  xi={tag:2s} N={N:2d} chi={bd:3d} {name:6s} rho={s['rho']:.4f} "
                           f"err={u['err']:.2e} var={s['tt']['var'] / s['ref']['var']:.3f} "
-                          f"F(2)={at_r(s, 'F', 2):.3f} diss={s['tt']['chi'] / s['ref']['chi']:.3f}")
+                          f"F(2)={at_r(s, 'F', 2):.3f} S2(1)={at_r(s, 'S2', 1):.3f} "
+                          f"S2(8)={at_r(s, 'S2', 8):.3f}")
         axs[row][0].set_yscale("log")
         for a, lab in zip(axs[row], (r"$L_2$ error", r"variance TT / ref",
-                                     r"$F_{TT}/F_{ref}$, $r=2$", r"dissipation TT / ref")):
+                                     r"$F_{TT}/F_{ref}$, $r=2$",
+                                     r"dissipation TT / ref ($S_2(1)$)")):
             a.set(xlabel=r"$\rho$", ylabel=lab, title=f"$256^2$, {XI_NAME[tag]}")
             if lab != r"$L_2$ error":
                 a.axhline(1, color="k", lw=0.6)
@@ -388,8 +391,79 @@ def policy_compare():
     print("->", out)
 
 
+# --------------------------------------------------------------------------
+# saving at fixed statistical accuracy
+# --------------------------------------------------------------------------
+STAT_METRICS = {
+    "flatness": lambda s: max(abs(at_r(s, "F", r) - 1) for r in (1, 2, 4, 8)),
+    "S2": lambda s: max(abs(at_r(s, "S2", r) - 1) for r in (1, 2, 8, 32)),
+    "variance": lambda s: abs(s["tt"]["var"] / s["ref"]["var"] - 1),
+}
+
+
+def rho_reached(rows, target):
+    """Smallest rho beyond which the metric stays below target, interpolated in
+    log-log between the last point above it and the next. rows: (rho, metric)
+    sorted by chi. Returns (rho, is_upper_bound): if the first point is already
+    below target, rho is that point's and only bounds the requirement from above.
+    None if the ladder never gets there."""
+    above = [i for i, (_, m) in enumerate(rows) if m > target]
+    if not above:
+        return (rows[0][0], True) if rows else None
+    i = above[-1]
+    if i == len(rows) - 1:
+        return None
+    (r0, m0), (r1, m1) = rows[i], rows[i + 1]
+    if m1 <= 0:
+        return (r1, False)
+    w = np.log(target / m0) / np.log(m1 / m0)
+    return (float(np.exp(np.log(r0) + w * np.log(r1 / r0))), False)
+
+
+def stat_saving():
+    """For each grid and xi: the rho at which the standard and the best hybrid
+    encoding bring the flatness (r = 1, 2, 4, 8), S_2 (r = 1, 2, 8, 32) and the
+    variance within a given fraction of the reference."""
+    runs = {k: d for k, d in load("decay_KH*.npz").items() if "tt_sf" in d}
+    if not runs:
+        return
+    groups = {}
+    for lab, d in runs.items():
+        m = re.match(r"KH(\d+)_xi(\w+?)_N(\d+)_bd(\d+)$", lab)
+        groups.setdefault((int(m[1]), m[2]), {}).setdefault(int(m[3]), []).append(
+            (int(m[4]), stats(d)))
+    lines = [r"\begin{tabular}{rrlrrrr}", r"\toprule",
+             r"grid & $\xi$ & statistic & tolerance & $\rho_{\rm std}$ & "
+             r"$\rho_{\rm hybrid}$ ($N$) & ratio\\", r"\midrule"]
+    print("\nsaving at fixed statistical accuracy (second-half averages):")
+    for (L, tag), g in sorted(groups.items()):
+        for name, metric in STAT_METRICS.items():
+            for tol in (0.10, 0.05, 0.01):
+                curves = {N: [(s["rho"], metric(s)) for _, s in sorted(rs, key=lambda x: x[0])]
+                          for N, rs in g.items()}
+                std = rho_reached(curves.get(0, []), tol)
+                hyb = [(rho_reached(c, tol), N) for N, c in curves.items() if N > 0]
+                hyb = [(h[0][0], h[0][1], h[1]) for h in hyb if h[0] is not None]
+                if std is None or std[1] or not hyb:
+                    continue
+                r, bound, N = min(hyb)
+                le, ge = ("<=", ">=") if bound else ("", "")
+                le_tex, ge_tex = (r"$\le$", r"$\ge$") if bound else ("", "")
+                print(f"  {2**L}^2 xi={tag:2s} {name:8s} within {tol:4.0%}: "
+                      f"std={std[0]:.4f} hybrid={le}{r:.4f} (N={N}) -> {ge}{std[0] / r:.2f}")
+                lines.append(rf"${2**L}^2$ & {'2' if tag == '2' else '4/3'} & {name} & "
+                             rf"{tol:.0%} & {std[0]:.3f} & {le_tex}{r:.3f} ({N}) & "
+                             rf"{ge_tex}{std[0] / r:.1f}\\"
+                             .replace("%", r"\%"))
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    with open(OUT_TEX, "a") as f:
+        f.write("\n".join([r"\newcommand{\TabKraichnanStatSaving}{%", "\n".join(lines) + "}", ""]))
+    print("->", OUT_TEX, "(appended)")
+
+
 if __name__ == "__main__":
     validation()
     hold()
     hold_stats()
     policy_compare()
+    stat_saving()
