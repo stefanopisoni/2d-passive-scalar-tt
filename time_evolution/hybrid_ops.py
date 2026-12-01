@@ -396,10 +396,15 @@ def hybrid_axpy(a: float, x, b: float, y):
     return hybrid_add(hybrid_scale(x, a), hybrid_scale(y, b))
 
 
-def hybrid_constant(L: int, N: int, value: float = 1.0):
-    """Uniform field as a rank-1 hybrid MPS."""
+def hybrid_constant(L: int, N: int, value: float = 1.0, dtype=None):
+    """Uniform field as a rank-1 hybrid MPS.
+
+    ``dtype`` defaults to torch's default dtype. A correction added to an
+    existing state must pass the state's dtype: with a float32 default the value
+    is rounded to 7 digits, which is what a mean correction then misses by.
+    """
     _check_LN(L, N)
-    dt = torch.get_default_dtype()
+    dt = dtype or torch.get_default_dtype()
     A = [torch.ones(1, 2**N, 1, dtype=dt) * value]
     A += [torch.ones(1, 2, 1, dtype=dt) for _ in range(2 * L - N)]
     return from_tensors(A)
@@ -415,7 +420,8 @@ def project_mass(mps, L: int, N: int, target_mean: float):
     move variance between scales.  Costs one bond.
     """
     current = hybrid_sum(mps) / 4**L
-    return hybrid_add(mps, hybrid_constant(L, N, target_mean - current))
+    return hybrid_add(mps, hybrid_constant(L, N, target_mean - current,
+                                           dtype=tensors(mps)[0].dtype))
 
 
 def hybrid_hadamard(x, y):

@@ -166,7 +166,8 @@ def project_invariants(h, L: int, N: int, target_sum: float, target_norm2: float
     m_t, m_h = target_sum / n2, ho.hybrid_sum(h) / n2
     fl2 = ho.hybrid_norm(h) ** 2 - n2 * m_h ** 2
     s = np.sqrt(max(target_norm2 - n2 * m_t ** 2, 0.0) / fl2) if fl2 > 0 else 1.0
-    out = ho.hybrid_add(ho.hybrid_scale(h, s), ho.hybrid_constant(L, N, m_t - s * m_h))
+    one = ho.hybrid_constant(L, N, m_t - s * m_h, dtype=ho.tensors(h)[0].dtype)
+    out = ho.hybrid_add(ho.hybrid_scale(h, s), one)
     return out, s, abs(m_t - m_h)
 
 
