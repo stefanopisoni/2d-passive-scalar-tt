@@ -264,7 +264,14 @@ def run(L: int, N: int, kappa: float, T: float, cfl: float, diff_number: float,
         dense_cache: str = None, build_dense_cache: bool = False,
         forcing_amp: float = 0.0, forcing_k: int = 1,
         velocity: str = "cellular", psi_eps: float = 1e-2,
-        init: str = None):
+        init: str = None, policy: str = "plain"):
+    if policy not in ("plain", "budget"):
+        raise ValueError(f"unknown policy {policy!r}")
+    budgeted = policy == "budget"
+    if budgeted and scheme != "ssprk3":
+        raise SystemExit("--policy budget is implemented for ssprk3 only")
+    if budgeted and dense_cache:
+        raise SystemExit("--policy budget steps its own dense twin; drop --dense-cache")
     n, dx, _, _ = grid(L)
 
     # The dense reference must be driven by *exactly* the velocity the hybrid
@@ -324,14 +331,31 @@ def run(L: int, N: int, kappa: float, T: float, cfl: float, diff_number: float,
               f"{fields.nbytes/1e9:.2f} GB, {(time.time()-t0)/3600:.1f} h -> {fp}")
         return fp
 
+    # With the budget policy every compressed update (each step and the initial
+    # compression) is projected onto the mass and variance the physics gives it
+    # (hybrid_evolve.PhysicalBudget); truncations inside the step stay plain. The
+    # dense twin follows the same policy, so the two differ by compression only.
+    if budgeted:
+        def dense_advance(f):
+            return hev.dense_step_ssprk3_budget(f, d_rhs, dt, kappa, dx, forcing=f_dense)
+    else:
+        def dense_advance(f):
+            return hev.dense_step(f, d_rhs, dt, scheme)
+
+    budget = None
     if dense_only:
         h = trunc = h_rhs = None
     else:
         trunc = hev.Truncation(eps=eps, bd_first=bd, bd_remaining=bd)
+        ops = hev.transport_operators(L, dx, kappa)
         h_rhs = hev.variable_rhs(ux, uy, L, N, dx, kappa=kappa, form=form,
-                                 forcing=f_hyb, trunc=trunc)
+                                 forcing=f_hyb, trunc=trunc, ops=ops)
         h = ho.field_to_hybrid(torch.from_numpy(f0), L, N,
                                bd_first=bd, bd_remaining=bd, eps=eps)
+        if budgeted:
+            budget = hev.PhysicalBudget(L, N, kappa, lap=ops[2], forcing=f_hyb)
+            h = hev.project_invariants(h, L, N, float(f0.sum()),
+                                       float((f0 ** 2).sum()))[0]
 
     rows, snaps, snap_t = [], [], []
     sample_k = 0
@@ -360,13 +384,26 @@ def run(L: int, N: int, kappa: float, T: float, cfl: float, diff_number: float,
                 # from evolving in the representation rather than from the
                 # representation itself -- the paper measured the latter, this
                 # experiment is about the former.
+                # With the budget policy the control is projected onto the mass
+                # and norm of the dense field as well; repr_plain_l2 keeps the
+                # plain truncation.
                 hr = ho.field_to_hybrid(torch.from_numpy(
                     np.ascontiguousarray(dense)), L, N, bd_first=bd,
                     bd_remaining=bd, eps=eps)
                 fr = ho.hybrid_to_field(hr, L).numpy()
+                row["repr_plain_l2"] = float(np.linalg.norm(fr - dense) / nrm)
+                if budgeted:
+                    hr = hev.project_invariants(hr, L, N, float(dense.sum()),
+                                                float((dense ** 2).sum()))[0]
+                    fr = ho.hybrid_to_field(hr, L).numpy()
                 row["repr_err_inf"] = float(np.abs(fr - dense).max() / scale)
                 row["repr_err_l2"] = float(np.linalg.norm(fr - dense) / nrm)
                 row["repr_params"] = ho.num_params(hr)
+                if budgeted:
+                    row["budget_dev_mean"] = budget.dev_mean
+                    row["budget_dev_max"] = budget.dev_max
+                    row["budget_dm_max"] = budget.dm_max
+                    budget.reset()
             rows.append(row)
         if (i % snap_every == 0 or i == n_steps) and len(snaps) < n_snaps:
             snaps.append(dense.copy() if h is None
@@ -375,9 +412,10 @@ def run(L: int, N: int, kappa: float, T: float, cfl: float, diff_number: float,
         if i == n_steps:
             break
         if h is not None:
-            h = hev.STEPPERS[scheme](h, h_rhs, dt, trunc)
+            h = (hev.step_ssprk3_budget(h, h_rhs, dt, trunc, budget) if budgeted
+                 else hev.STEPPERS[scheme](h, h_rhs, dt, trunc))
         if cache is None:
-            dense = hev.dense_step(dense, d_rhs, dt, scheme)
+            dense = dense_advance(dense)
     wall = time.time() - t0
 
     out = dict(L=L, N=N, kappa=kappa, dt=dt, dx=dx, T=T, n_steps=n_steps,
@@ -386,7 +424,7 @@ def run(L: int, N: int, kappa: float, T: float, cfl: float, diff_number: float,
                dense_only=dense_only,
                forcing_amp=forcing_amp, forcing_k=forcing_k,
                velocity=velocity, psi_eps=psi_eps, umax=umax,
-               init="" if init is None else init,
+               init="" if init is None else init, policy=policy,
                bond_bound=geometric_bond_bounds(L, N),
                n_cells=4 ** L, snaps=np.array(snaps), snap_t=np.array(snap_t),
                eps_probe=np.array(EPS_PROBE))
@@ -436,6 +474,10 @@ def main():
                    help="truncation of the DNS streamfunction")
     p.add_argument("--init", default=None,
                    help=".npy initial field (default: the low-k random field)")
+    p.add_argument("--policy", choices=("plain", "budget"), default="plain",
+                   help="budget: project every compressed update onto the mass and "
+                        "variance budgets integrated by the stepper "
+                        "(hybrid_evolve.PhysicalBudget)")
     a = p.parse_args()
     label = a.label or ("dense" if a.dense else
                         f"bd{a.bd}" if a.eps is None else f"eps{a.eps:g}")
@@ -443,7 +485,7 @@ def main():
         a.scheme, a.form, a.samples, a.snaps, label,
         dense_cache=a.dense_cache, build_dense_cache=a.build_dense_cache,
         forcing_amp=a.forcing_amp, forcing_k=a.forcing_k,
-        velocity=a.velocity, psi_eps=a.psi_eps, init=a.init)
+        velocity=a.velocity, psi_eps=a.psi_eps, init=a.init, policy=a.policy)
 
 
 if __name__ == "__main__":
