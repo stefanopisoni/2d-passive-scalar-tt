@@ -18,9 +18,9 @@
 \newlabel{eq:budget}{{2}{2}{}{equation.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{\numberline {c}Discretisation.}{2}{section*.7}\protected@file@percent }
 \newlabel{eq:skew}{{3}{2}{}{equation.3}{}}
-\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Truncation points.}{2}{section*.8}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The hybrid advantage survives time evolution (decaying cellular flow, $256^2$, plain truncation). Top left: the $L_2$ error of the evolved field against the fraction of parameters $\rho $. Top centre: the error of merely compressing the exact field at the same budget. Top right: their ratio, the penalty for evolving. Bottom right: the error saturates in time instead of drifting. The same picture holds from $256^2$ to $2048^2$, with optimal head sizes $N\simeq L$.}}{3}{figure.2}\protected@file@percent }
 \newlabel{fig:hvs}{{2}{3}{The hybrid advantage survives time evolution (decaying cellular flow, $256^2$, plain truncation). Top left: the $L_2$ error of the evolved field against the fraction of parameters $\rho $. Top centre: the error of merely compressing the exact field at the same budget. Top right: their ratio, the penalty for evolving. Bottom right: the error saturates in time instead of drifting. The same picture holds from $256^2$ to $2048^2$, with optimal head sizes $N\simeq L$}{figure.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Truncation points.}{3}{section*.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {III}Physically consistent compression}{3}{section*.9}\protected@file@percent }
 \newlabel{sec:consistency}{{III}{3}{}{section*.9}{}}
 \@writefile{toc}{\contentsline {paragraph}{\numberline {a}The problem.}{3}{section*.10}\protected@file@percent }
@@ -30,7 +30,6 @@
 \@writefile{toc}{\contentsline {paragraph}{\numberline {c}What the rule guarantees, and what it does not.}{4}{section*.12}\protected@file@percent }
 \citation{HLW2006}
 \citation{Ketcheson2019}
-\citation{Kraichnan1968,Kraichnan1994}
 \@writefile{toc}{\contentsline {paragraph}{\numberline {d}Details for SSPRK3.}{5}{section*.13}\protected@file@percent }
 \newlabel{eq:rescale}{{4}{5}{}{equation.4}{}}
 \newlabel{eq:project}{{5}{5}{}{equation.5}{}}
@@ -41,10 +40,11 @@
 \@writefile{toc}{\contentsline {paragraph}{\numberline {g}How methods are compared.}{5}{section*.16}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {h}Verification.}{5}{section*.17}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {i}A first test of the rule.}{5}{section*.18}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\numberline {j}Consequence for earlier runs.}{5}{section*.19}\protected@file@percent }
+\citation{Kraichnan1968,Kraichnan1994}
 \citation{FGV2001,ShraimanSiggia2000}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces One realisation, Kraichnan $\xi =2$, $256^2$, $\chi =16$, after one time unit: $L_2$ error and variance of the TT relative to its dense twin. With the variance budget alone the mean drifted by $4\times 10^{-4}$ (hybrid) and $2\times 10^{-2}$ (standard) of the field's standard deviation; with the adopted rule the drift is $10^{-16}$.}}{6}{table.3}\protected@file@percent }
 \newlabel{tab:policies}{{III}{6}{One realisation, Kraichnan $\xi =2$, $256^2$, $\chi =16$, after one time unit: $L_2$ error and variance of the TT relative to its dense twin. With the variance budget alone the mean drifted by $4\times 10^{-4}$ (hybrid) and $2\times 10^{-2}$ (standard) of the field's standard deviation; with the adopted rule the drift is $10^{-16}$}{table.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {j}Consequence for earlier runs.}{6}{section*.19}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {IV}The Kraichnan model}{6}{section*.20}\protected@file@percent }
 \newlabel{sec:kraichnan}{{IV}{6}{}{section*.20}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {A}The idea in words}{6}{section*.21}\protected@file@percent }
@@ -64,13 +64,18 @@
 \@writefile{toc}{\contentsline {paragraph}{\numberline {a}Statistics of the velocity.}{8}{section*.27}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {b}Renewal sampler.}{8}{section*.28}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{\numberline {c}The exact lattice spectrum.}{8}{section*.29}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Cost.}{8}{section*.30}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{\numberline {d}Cost.}{9}{section*.30}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {V}Status and next steps}{9}{section*.31}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Running.}{9}{section*.32}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Decisions ahead.}{9}{section*.33}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Corrections to earlier statements}{9}{section*.34}\protected@file@percent }
+\newlabel{sec:status}{{V}{9}{}{section*.31}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {a}Results since the last version.}{9}{section*.32}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Kraichnan: parameters the standard TT needs divided by those the hybrid needs, at fixed accuracy. Statistics: flatness at $r=1$--$8$, $S_2$ at $r=1$--$32$ and the variance, each within $10$, $5$ or $1\%$ of the dense twin.}}{9}{table.5}\protected@file@percent }
+\newlabel{tab:krsaving}{{V}{9}{Kraichnan: parameters the standard TT needs divided by those the hybrid needs, at fixed accuracy. Statistics: flatness at $r=1$--$8$, $S_2$ at $r=1$--$32$ and the variance, each within $10$, $5$ or $1\%$ of the dense twin}{table.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{\numberline {b}Next steps.}{9}{section*.33}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Forced cellular flow held at its steady state, budget rule (solid) against plain truncation (dashed), $512^2$ (top, $T=400$) and $1024^2$ (bottom, $T=600$). Left pair: standard TT ($N=0$); right pair: hybrid ($N=8$); in each pair the $L_2$ error and the error of the steady variance. At $1024^2$ the standard TT at $\chi =16$, $24$ loses the state at the same rate under both rules.}}{10}{figure.6}\protected@file@percent }
+\newlabel{fig:forcedpolicy}{{6}{10}{Forced cellular flow held at its steady state, budget rule (solid) against plain truncation (dashed), $512^2$ (top, $T=400$) and $1024^2$ (bottom, $T=600$). Left pair: standard TT ($N=0$); right pair: hybrid ($N=8$); in each pair the $L_2$ error and the error of the steady variance. At $1024^2$ the standard TT at $\chi =16$, $24$ loses the state at the same rate under both rules}{figure.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Corrections to earlier statements}{10}{section*.34}\protected@file@percent }
 \@writefile{toc}{\appendix }
-\@writefile{toc}{\contentsline {section}{\numberline {A}Implementation and verification}{9}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Implementation and verification}{10}{section*.35}\protected@file@percent }
 \bibcite{Kraichnan1968}{{1}{}{{}}{{}}}
 \bibcite{Kraichnan1994}{{2}{}{{}}{{}}}
 \bibcite{FGV2001}{{3}{}{{}}{{}}}
@@ -84,8 +89,8 @@
 \citation{REVTEX42Control}
 \citation{apsrev42Control}
 \providecommand\NAT@force@numbers{}\NAT@force@numbers
-\@writefile{toc}{\contentsline {section}{\numberline {B}Earlier findings, for reference}{10}{section*.36}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {}References}{10}{section*.37}\protected@file@percent }
-\newlabel{LastBibItem}{{8}{10}{}{section*.37}{}}
-\newlabel{LastPage}{{}{10}{}{}{}}
-\gdef \@abspage@last{10}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Earlier findings, for reference}{11}{section*.36}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {}References}{11}{section*.37}\protected@file@percent }
+\newlabel{LastBibItem}{{8}{11}{}{section*.37}{}}
+\newlabel{LastPage}{{}{11}{}{}{}}
+\gdef \@abspage@last{11}

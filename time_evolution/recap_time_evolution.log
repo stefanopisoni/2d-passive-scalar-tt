@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.7)  29 NOV 2026 14:46
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.7)  8 DEC 2026 11:56
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -802,45 +802,45 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\\' on input line 49.
+(hyperref)                removing `\\' on input line 53.
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 
-Underfull \hbox (badness 2837) in paragraph at lines 137--137
+Underfull \hbox (badness 2837) in paragraph at lines 141--141
 []\OT1/cmr/m/n/9 Decaying cel-lu-lar
  []
 
 
-Underfull \hbox (badness 4084) in paragraph at lines 137--137
+Underfull \hbox (badness 4084) in paragraph at lines 141--141
 \OT1/cmr/m/n/9 act con-trol of ev-ery er-ror
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 138--138
+Underfull \hbox (badness 10000) in paragraph at lines 142--142
 []\OT1/cmr/m/n/9 Forced cel-lu-lar
  []
 
 
-Underfull \hbox (badness 4229) in paragraph at lines 138--138
-[]$\OT1/cmr/m/n/9 512[]$ done; $1024[]$ ex-
+Underfull \hbox (badness 2608) in paragraph at lines 142--142
+[]\OT1/cmr/m/n/9 Done: $512[]$ to $\OML/cmm/m/it/9 T \OT1/cmr/m/n/9 =
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 140--140
+Underfull \hbox (badness 10000) in paragraph at lines 144--144
 []\OT1/cmr/m/n/9 Time-dependent, turbulent-
  []
 
 
-Underfull \hbox (badness 7468) in paragraph at lines 140--140
+Underfull \hbox (badness 7468) in paragraph at lines 144--144
 \OT1/cmr/m/n/9 like strain-ing with known
  []
 
 <figures/hybrid_vs_standard.png, id=81, 689.14607pt x 459.94693pt>
 File: figures/hybrid_vs_standard.png Graphic file (type png)
 <use figures/hybrid_vs_standard.png>
-Package pdftex.def Info: figures/hybrid_vs_standard.png  used on input line 147
+Package pdftex.def Info: figures/hybrid_vs_standard.png  used on input line 151
 .
 (pdftex.def)             Requested size: 469.19907pt x 313.15279pt.
 [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
@@ -850,47 +850,53 @@ t/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 [5] [6]
-<figures/kraichnan_validation.png, id=193, 792.0792pt x 430.7292pt>
+<figures/kraichnan_validation.png, id=194, 792.0792pt x 430.7292pt>
 File: figures/kraichnan_validation.png Graphic file (type png)
 <use figures/kraichnan_validation.png>
 Package pdftex.def Info: figures/kraichnan_validation.png  used on input line 5
-69.
+81.
 (pdftex.def)             Requested size: 484.49844pt x 263.46739pt.
-
-Underfull \hbox (badness 1043) in paragraph at lines 593--593
+ [7 <./figures/kraichnan_validation.png>]
+Underfull \hbox (badness 1043) in paragraph at lines 605--605
 \OMS/cmsy/m/n/9 f\OT1/cmr/m/n/9 0\OML/cmm/m/it/9 :\OT1/cmr/m/n/9 5\OML/cmm/m/it
 /9 ; \OT1/cmr/m/n/9 0\OML/cmm/m/it/9 :\OT1/cmr/m/n/9 25\OMS/cmsy/m/n/9 g$\OT1/c
 mr/m/n/9 , two time steps,
  []
 
 
-Underfull \hbox (badness 2384) in paragraph at lines 593--593
+Underfull \hbox (badness 2384) in paragraph at lines 605--605
 \OT1/cmr/m/n/9 duce Kraich-nan's ex-act spec-
  []
 
 
-Underfull \hbox (badness 4168) in paragraph at lines 594--594
+Underfull \hbox (badness 4168) in paragraph at lines 606--606
 []\OT1/cmr/m/n/9 TT vs dense twin, same
  []
 
 
-Underfull \hbox (badness 3364) in paragraph at lines 596--596
+Underfull \hbox (badness 3364) in paragraph at lines 608--608
 []\OT1/cmr/m/n/9 4. Hy-brid vs
  []
 
 
-Underfull \hbox (badness 3758) in paragraph at lines 597--597
+Underfull \hbox (badness 3758) in paragraph at lines 609--609
 []$\OT1/cmr/m/n/9 256[]$, same lad-ders, plain
  []
 
 
-Underfull \hbox (badness 1292) in paragraph at lines 597--598
+Underfull \hbox (badness 1292) in paragraph at lines 609--610
 []\OT1/cmr/m/n/9 Decides whether ear-lier cam-
  []
 
-[7 <./figures/kraichnan_validation.png>] [8] [9]
+[8]
+<figures/forced_policy.png, id=221, 921.2016pt x 416.2752pt>
+File: figures/forced_policy.png Graphic file (type png)
+<use figures/forced_policy.png>
+Package pdftex.def Info: figures/forced_policy.png  used on input line 729.
+(pdftex.def)             Requested size: 510.0pt x 230.45744pt.
+ [9] [10 <./figures/forced_policy.png>]
 No file recap_time_evolution.bbl.
-[10] (./recap_time_evolution.aux)
+[11] (./recap_time_evolution.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -899,10 +905,10 @@ Package rerunfilecheck Info: File `recap_time_evolution.out' has not changed.
 (rerunfilecheck)             Checksum: 0599CC31DCE5B82C50AAE488E0C42F79;3580.
  ) 
 Here is how much of TeX's memory you used:
- 26125 strings out of 467525
- 497674 string characters out of 5418983
- 950560 words of memory out of 5000000
- 54562 multiletter control sequences out of 15000+600000
+ 26141 strings out of 467525
+ 497987 string characters out of 5418983
+ 953550 words of memory out of 5000000
+ 54573 multiletter control sequences out of 15000+600000
  639698 words of font info for 85 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  98i,11n,108p,754b,991s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -936,10 +942,10 @@ nts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/texmf-dist/fon
 ts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf-dist/fonts
 /type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-dist/fonts/t
 ype1/public/cm-super/sfrm1000.pfb>
-Output written on recap_time_evolution.pdf (10 pages, 852198 bytes).
+Output written on recap_time_evolution.pdf (11 pages, 1294465 bytes).
 PDF statistics:
- 384 PDF objects out of 1000 (max. 8388607)
- 303 compressed objects within 4 object streams
- 85 named destinations out of 1000 (max. 500000)
- 159 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 397 PDF objects out of 1000 (max. 8388607)
+ 313 compressed objects within 4 object streams
+ 90 named destinations out of 1000 (max. 500000)
+ 164 words of extra memory for PDF output out of 10000 (max. 10000000)
 

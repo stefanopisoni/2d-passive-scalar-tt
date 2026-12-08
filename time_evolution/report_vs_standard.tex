@@ -38,7 +38,9 @@ for every encoding, resolution and budget measured. Two further flows are
 reported. A forced cellular flow, started at $512^2$ and $1024^2$ from its
 exact steady state, is held there by the hybrid encoding with an evolution error
 $1.1$--$7.7$ times the representation error for $\chi\ge16$, while the standard
-encoding at $1024^2$ loses it for $\chi\le16$. A frozen DNS
+encoding at $1024^2$ loses it for $\chi\le24$ by $T=600$, also when every
+compressed update is projected onto the physical mass and variance budgets; the
+hybrid encoding then needs $2.7$--$3.4$ times fewer parameters. A frozen DNS
 velocity snapshot, under which the rank also plateaus but the evolution error
 ceases to be monotone in the bond cap while the representation error remains so.
 \end{abstract}
@@ -540,14 +542,47 @@ and ends $1.6\times10^3$ times the representation error. At comparable budget,
 $N=8$ with $\chi=16$ ($\rho=0.0081$) holds the state to $7.2\times10^{-4}$.
 At $512^2$ the same failure occurs only at $\chi=8$, where the variance ends
 $37\%$ high and the mean has drifted to $0.31$. The budget saving at fixed
-accuracy is $1.4$--$1.5$ at $512^2$ and $2.5$--$2.8$ at $1024^2$, achieved at
-$N=8$ in every case (Table~\ref{tab:holdsaving}). At $1024^2$ the standard
-encoding's errors at $\chi=16$ and $24$ were still growing at $T$, so those
-savings are lower bounds.
+accuracy is $1.4$--$1.5$ at $512^2$ and $2.5$--$2.8$ at $1024^2$ at $T=200$,
+achieved at $N=8$ in every case (Table~\ref{tab:holdsaving}). At $1024^2$ the
+standard encoding's errors at $\chi=16$ and $24$ were still growing at $T=200$,
+so the whole $1024^2$ sweep was extended to $T=600$.
 
-The four $1024^2$ runs still growing at $T=200$ and not yet at $O(1)$ error
-($N=0$ at $\chi=16$, $24$; $N=12$ at $\chi=12$, $16$) are being extended to
-$T=600$.
+\paragraph{$1024^2$ to $T=600$.} The extended runs repeat the $T=200$ runs up to
+$t=200$ (Table~\ref{tab:long}, Fig.~\ref{fig:long}). The standard encoding at
+$\chi=24$, at $1.8\times10^{-2}$ when $T=200$, loses the state afterwards: its
+error grows exponentially to $1.2$ and the variance ends $74\%$ high. With
+$N=0$ only $\chi=32$ holds the state ($2.8\times10^{-4}$). Every run with a head
+keeps its error below $0.1$ and its variance error below $2\%$ ($3\times10^{-3}$
+for $\chi\ge12$). Growth over the second half is $0.99$--$1.97$, the largest at
+$N=12$ with $\chi=8$--$16$, where the error is below $10^{-3}$. At $T=600$ the saving is
+$3.4\times$ at $L_2=10^{-2}$ and $2.7\times$ at $10^{-3}$, again at $N=8$
+(Table~\ref{tab:holdsaving}).
+
+\paragraph{Budget-consistent truncation.} Plain truncation changes the mass and
+the variance at every step, and for an under-resolved field this acts as a
+spurious source. The runs with $N\in\{0,8\}$ and $\chi\le24$ were therefore
+repeated with every compressed update projected onto the mass and variance
+budgets integrated by the time stepper, the dense twin stepped the same way
+(Fig.~\ref{fig:policy}). Where the error stays below $2\times10^{-2}$ the two
+rules agree within about $30\%$ in error, comparable to the run-to-run spread
+described below. The dissipation of the 5-point Laplacian balances the injection
+$\langle\theta f\rangle$ within $15\%$ under both rules, and within $4\%$ for
+$\chi\ge16$.
+The standard encoding at $1024^2$, $\chi=16$ and $24$, loses the state under
+the budget rule as well, at the same exponential rate. The rule changes the
+level at which the error saturates, about $0.3$ against $1.2$--$1.7$, and the
+sign of the variance error: $17$--$29\%$ low against $74$--$117\%$ high. Under
+plain truncation the injection $\langle\theta f\rangle$ even becomes negative,
+the field anti-correlated with its source and held up by the truncations
+alone. The loss of the state is therefore a property of the compressed
+dynamics of the standard encoding at this budget. The saving under the budget
+rule needs the standard encoding at $\chi=32$, which has not been run.
+
+Identical runs reproduce bit for bit on most cluster nodes. One node type rounds
+differently, and the same compressed run then differs by $13$--$25\%$ in $L_2$
+error (7 of the 20 extended runs against their $T=200$ counterparts).
+Differences below this level, including those between the two rules above, are
+not significant.
 
 \begin{table}[h]
 \centering
@@ -572,10 +607,40 @@ error grew by more than $30\%$ over the second half of the run.}
 \small
 \TabHoldSaving
 \caption{Budget needed to hold the steady state at a given $L_2$ error, by
-log--log interpolation in $\rho$ at $t=T$. Targets are listed where the standard
+log--log interpolation in $\rho$ at $t=T$ ($T=400$ at $512^2$; $T=200$, and
+$T=600$ where marked, at $1024^2$). Targets are listed where the standard
 encoding's curve brackets them.}
 \label{tab:holdsaving}
 \end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\TabLong
+\caption{$1024^2$ hold runs extended to $T=600$: $L_2$ error at $t=200$ and
+$t=600$, its ratio to the representation error at $t=600$, growth over the
+second half, and the error of the steady variance at $t=600$.}
+\label{tab:long}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forced_long.png}
+\caption{$1024^2$ hold runs to $T=600$. Left: $L_2$ error of the evolved field
+(thick) and of the representation (thin); circles mark the $T=200$ runs. Right:
+error of the steady variance. The dashed vertical line is $t=200$.}
+\label{fig:long}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forced_policy.png}
+\caption{Budget rule (solid) against plain truncation (dashed) on the hold runs,
+$512^2$ to $T=400$ (top) and $1024^2$ to $T=600$ (bottom). Left pair: $N=0$;
+right pair: $N=8$; each pair shows the $L_2$ error and the error of the steady
+variance.}
+\label{fig:policy}
+\end{figure*}
 
 \begin{figure*}[t]
 \centering
@@ -713,8 +778,11 @@ statistics are unaffected.
   relaxation runs ($T=800$, $800$, $2400$ at $256^2$, $512^2$, $1024^2$); $40$
   hold runs from $\theta_{ss}$ ($T=400$ at $512^2$, $200$ at $1024^2$, i.e.\
   $1.6\times10^5$ steps each); $12$ runs from the initial condition at $512^2$
-  ($T=600$, $2.4\times10^5$ steps); $4$ extensions of $1024^2$ hold runs to
-  $T=600$, running. Measured cost $0.1$--$2$~s per step on shared nodes.
+  ($T=600$, $2.4\times10^5$ steps); the $20$ hold runs at $1024^2$ extended
+  to $T=600$ ($4.9\times10^5$ steps); $16$ hold runs with $N\in\{0,8\}$,
+  $\chi\le24$ repeated under the budget rule ($512^2$ to $T=400$, $1024^2$ to
+  $T=600$). Measured cost $0.1$--$2$~s per step on shared nodes; the budget
+  rule adds $13$--$15\%$.
 \end{itemize}
 
 \end{document}

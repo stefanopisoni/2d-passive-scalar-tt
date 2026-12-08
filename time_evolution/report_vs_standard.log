@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.7)  20 NOV 2026 12:28
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.5.7)  8 DEC 2026 11:56
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -463,39 +463,39 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\\' on input line 46.
+(hyperref)                removing `\\' on input line 48.
 
 [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
 [2]
 <figures/history_physical.png, id=123, 755.4624pt x 401.3394pt>
 File: figures/history_physical.png Graphic file (type png)
 <use figures/history_physical.png>
-Package pdftex.def Info: figures/history_physical.png  used on input line 226.
+Package pdftex.def Info: figures/history_physical.png  used on input line 228.
 (pdftex.def)             Requested size: 510.0pt x 270.94139pt.
 <figures/history_compression.png, id=129, 761.244pt x 401.3394pt>
 File: figures/history_compression.png Graphic file (type png)
 <use figures/history_compression.png>
 Package pdftex.def Info: figures/history_compression.png  used on input line 24
-3.
+5.
 (pdftex.def)             Requested size: 510.0pt x 268.88374pt.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 258.
+(hyperref)                removing `math shift' on input line 260.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 258.
+(hyperref)                removing `math shift' on input line 260.
 
 [3 <./figures/history_physical.png>] [4 <./figures/history_compression.png>]
 <figures/head_budget.png, id=145, 789.6702pt x 233.1912pt>
 File: figures/head_budget.png Graphic file (type png)
 <use figures/head_budget.png>
-Package pdftex.def Info: figures/head_budget.png  used on input line 295.
+Package pdftex.def Info: figures/head_budget.png  used on input line 297.
 (pdftex.def)             Requested size: 510.0pt x 150.60463pt.
 
 
-LaTeX Warning: Float too large for page by 238.7138pt on input line 324.
+LaTeX Warning: Float too large for page by 238.7138pt on input line 326.
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
@@ -506,7 +506,7 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 <figures/scaleup_comparison.png, id=149, 701.019pt x 473.88472pt>
 File: figures/scaleup_comparison.png Graphic file (type png)
 <use figures/scaleup_comparison.png>
-Package pdftex.def Info: figures/scaleup_comparison.png  used on input line 367
+Package pdftex.def Info: figures/scaleup_comparison.png  used on input line 369
 .
 (pdftex.def)             Requested size: 510.0pt x 344.76157pt.
 
@@ -518,13 +518,13 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 [6 <./figures/scaleup_comparison.png>]
 
-LaTeX Warning: A float is stuck (cannot be placed) on input line 430.
+LaTeX Warning: A float is stuck (cannot be placed) on input line 432.
 
 [7]
 <figures/forced_relaxation.png, id=175, 575.2692pt x 213.9192pt>
 File: figures/forced_relaxation.png Graphic file (type png)
 <use figures/forced_relaxation.png>
-Package pdftex.def Info: figures/forced_relaxation.png  used on input line 452.
+Package pdftex.def Info: figures/forced_relaxation.png  used on input line 454.
 
 (pdftex.def)             Requested size: 510.0pt x 189.65305pt.
 
@@ -535,7 +535,7 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 <figures/forced_steady.png, id=183, 667.293pt x 268.3626pt>
 File: figures/forced_steady.png Graphic file (type png)
 <use figures/forced_steady.png>
-Package pdftex.def Info: figures/forced_steady.png  used on input line 505.
+Package pdftex.def Info: figures/forced_steady.png  used on input line 507.
 (pdftex.def)             Requested size: 510.0pt x 205.10425pt.
 
 
@@ -545,40 +545,65 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-<figures/forced_hires.png, id=196, 736.6722pt x 430.7292pt>
-File: figures/forced_hires.png Graphic file (type png)
-<use figures/forced_hires.png>
-Package pdftex.def Info: figures/forced_hires.png  used on input line 582.
-(pdftex.def)             Requested size: 510.0pt x 298.19589pt.
-[10 <./figures/forced_steady.png>] [11 <./figures/forced_hires.png>]
-<figures/dns_advection.png, id=215, 677.4108pt x 447.1104pt>
-File: figures/dns_advection.png Graphic file (type png)
-<use figures/dns_advection.png>
-Package pdftex.def Info: figures/dns_advection.png  used on input line 657.
-(pdftex.def)             Requested size: 510.0pt x 336.61456pt.
+
+LaTeX Warning: `h' float specifier changed to `ht'.
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[12]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+<figures/forced_long.png, id=200, 575.2692pt x 213.9192pt>
+File: figures/forced_long.png Graphic file (type png)
+<use figures/forced_long.png>
+Package pdftex.def Info: figures/forced_long.png  used on input line 628.
+(pdftex.def)             Requested size: 510.0pt x 189.65305pt.
+<figures/forced_policy.png, id=201, 921.2016pt x 416.2752pt>
+File: figures/forced_policy.png Graphic file (type png)
+<use figures/forced_policy.png>
+Package pdftex.def Info: figures/forced_policy.png  used on input line 637.
+(pdftex.def)             Requested size: 510.0pt x 230.45744pt.
+<figures/forced_hires.png, id=202, 736.6722pt x 430.7292pt>
+File: figures/forced_hires.png Graphic file (type png)
+<use figures/forced_hires.png>
+Package pdftex.def Info: figures/forced_hires.png  used on input line 647.
+(pdftex.def)             Requested size: 510.0pt x 298.19589pt.
+[10 <./figures/forced_steady.png>]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+<figures/dns_advection.png, id=220, 677.4108pt x 447.1104pt>
+File: figures/dns_advection.png Graphic file (type png)
+<use figures/dns_advection.png>
+Package pdftex.def Info: figures/dns_advection.png  used on input line 722.
+(pdftex.def)             Requested size: 510.0pt x 336.61456pt.
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
+[11] [12{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t
+s1.enc}]
 No file report_vs_standard.bbl.
-[13{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.en
-c} <./figures/dns_advection.png>] (./report_vs_standard.aux)
+[13 <./figures/forced_long.png> <./figures/forced_policy.png>] [14 <./figures/f
+orced_hires.png>] [15 <./figures/dns_advection.png>] (./report_vs_standard.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `report_vs_standard.out' has not changed.
-(rerunfilecheck)             Checksum: 5EBB82E2CB40AD762224E74EDB8FA012;3608.
+(rerunfilecheck)             Checksum: 991E5613842081A1ED4768BFB8E94233;3608.
  ) 
 Here is how much of TeX's memory you used:
- 12631 strings out of 467525
- 188595 string characters out of 5418983
- 704257 words of memory out of 5000000
- 41332 multiletter control sequences out of 15000+600000
+ 12656 strings out of 467525
+ 189127 string characters out of 5418983
+ 706872 words of memory out of 5000000
+ 41350 multiletter control sequences out of 15000+600000
  639698 words of font info for 85 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,11n,79p,988b,520s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,988b,617s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb></
@@ -604,10 +629,10 @@ nts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/texmf-dist/fon
 ts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf-dist/fonts
 /type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-dist/fonts/t
 ype1/public/cm-super/sfrm1000.pfb>
-Output written on report_vs_standard.pdf (13 pages, 1402992 bytes).
+Output written on report_vs_standard.pdf (15 pages, 2001809 bytes).
 PDF statistics:
- 351 PDF objects out of 1000 (max. 8388607)
- 265 compressed objects within 3 object streams
- 56 named destinations out of 1000 (max. 500000)
- 177 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 373 PDF objects out of 1000 (max. 8388607)
+ 281 compressed objects within 3 object streams
+ 63 named destinations out of 1000 (max. 500000)
+ 187 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -36,14 +36,18 @@ operator acts on the compressed field as a matrix-product operator, and every ru
 is paired with a dense twin driven by identical inputs, so that the difference
 between the two is the effect of compression alone. Three results are
 established: the rank of the field stays bounded in a genuine cascade; at fixed
-accuracy the hybrid encoding needs $1.4$--$2.5$ times fewer parameters than a
+accuracy the hybrid encoding needs $1.4$--$4$ times fewer parameters than a
 standard TT; and at $1024^2$ the standard TT loses a forced steady state that the
-hybrid encoding holds. This revision adds two things. First, a rule that makes
+hybrid encoding holds. This revision adds three things. First, a rule that makes
 compression physically consistent for any time stepper: each compressed update
 is projected so that the mass and the variance of the scalar obey their physical
-budgets. Second, the
-Kraichnan model as the next test flow: a synthetic random velocity, cheap in TT
-form, whose scalar statistics are turbulent-like and partly known exactly.
+budgets. Second, the Kraichnan model: a synthetic random velocity, cheap in TT
+form, whose scalar statistics are turbulent-like and partly known exactly. On it
+the hybrid needs $2$--$4$ times fewer parameters, by the same factor at fixed
+pointwise error and at fixed small-scale statistics, while the standard TT
+develops spurious intermittency. Third, the $1024^2$ instability of the standard
+TT persists under the budget rule; it belongs to the compressed dynamics, and the
+rule only lowers the level at which it saturates.
 \end{abstract}
 
 \maketitle
@@ -135,9 +139,9 @@ result obtained on the first.
 Flow & Why it was added & Status & Main outcome\\
 \hline
 Decaying cellular flow & Simplest genuine cascade; exact control of every error source & Done, $256^2$--$2048^2$ & Rank saturates. At fixed accuracy the hybrid needs $1.8$--$2.5\times$ fewer parameters, flat in resolution\\
-Forced cellular flow, steady state & The statistically steady regime the paper describes & $512^2$ done; $1024^2$ extended to $T=600$, running & The hybrid holds the state. The standard TT at $\chi\le24$ loses it at $1024^2$\\
-Frozen DNS snapshot & A turbulent velocity field & $\chi\le48$ done; $\chi=64$--$128$ running & Rank saturates at $61\%$ of the geometric bound; error not monotone in $\chi$; saving $2.1\times$ at $L_2=10^{-1}$\\
-Kraichnan model & Time-dependent, turbulent-like straining with known statistics & Model validated; TT runs running & Sec.~\ref{sec:kraichnan}\\
+Forced cellular flow, steady state & The statistically steady regime the paper describes & Done: $512^2$ to $T=400$, $1024^2$ to $T=600$; budget-rule control & The hybrid holds the state. The standard TT at $\chi\le24$ loses it at $1024^2$ under either truncation rule. Saving $2.7$--$3.4\times$ at $1024^2$\\
+Frozen DNS snapshot & A turbulent velocity field & Done to $\chi=128$; $\chi\ge64$ not yet analysed & Rank saturates at $61\%$ of the geometric bound; error not monotone in $\chi$; saving $2.1\times$ at $L_2=10^{-1}$\\
+Kraichnan model & Time-dependent, turbulent-like straining with known statistics & Done, $256^2$ and $512^2$, two values of $\xi$ & Saving $2$--$4\times$, the same at fixed error and at fixed statistics; the standard TT shows spurious intermittency (Sec.~\ref{sec:status})\\
 \end{tabular}
 \end{ruledtabular}
 \end{table*}
@@ -428,8 +432,10 @@ reference under all three. The standard TT gives three different answers. Under 
 falls to $38\%$ of the reference, which is what happens if its field carries
 spurious small-scale gradients that are then dissipated physically. Plain
 truncation hides this because each truncation also removes part of those
-gradients. The full runs record the dissipation and the increment statistics
-directly, and will test this reading.
+gradients. The full runs confirm this reading: under the budget rule the
+dissipation of the scheme matches the injection in the stationary state, and the
+variance the standard TT is missing has been moved from the large scales into
+grid-scale structure.
 
 \begin{table}[h]
 \caption{One realisation, Kraichnan $\xi=2$, $256^2$, $\chi=16$, after one time
@@ -451,10 +457,16 @@ budget rule, mass and variance (adopted) & $0.64$ & $0.38$ & $7.1\times10^{-2}$ 
 \end{table}
 
 \paragraph{Consequence for earlier runs.} The cellular and DNS campaigns used
-plain truncation. The Kraichnan runs at $256^2$ are being done under both rules,
-and will show how much the rule changes errors and statistics across the whole
-$\chi$ ladder. Whether to rerun the earlier campaigns will be decided on that
-evidence.
+plain truncation. Two controls compare the rules over whole $\chi$ ladders. On
+the Kraichnan flow at $256^2$ the two rules give the same $L_2$ error, and for
+the hybrid at $N\ge8$, $\chi\ge16$ the statistics agree within $7\%$ ($1$--$2\%$
+at $\chi\ge24$). The standard TT at low $\chi$ behaves differently: under plain
+truncation its grid-scale dissipation is $2.5$--$11$ times the injection,
+balanced by a spurious source from the truncations, and its variance error takes
+either sign. The forced cellular flow at $512^2$ and $1024^2$ gives the same
+picture (Sec.~\ref{sec:status}). The earlier campaigns therefore keep their
+plain-truncation runs, with these controls as the check, and every new campaign
+uses the budget rule.
 
 % =========================================================================
 \section{The Kraichnan model}
@@ -654,35 +666,95 @@ the rank-2 velocity keeps the MPO--MPS products small.
 
 % =========================================================================
 \section{Status and next steps}
+\label{sec:status}
 % =========================================================================
 
-\paragraph{Running.}
+\paragraph{Results since the last version.}
 \begin{itemize}
-\item \textbf{Kraichnan.} Hybrid runs with the budget rule at $256^2$ and
-      $512^2$, both values of $\xi$, finishing within about a day. The
-      plain-truncation control at $256^2$ has finished.
-\item \textbf{Forced cellular flow at $1024^2$.} The whole sweep has been extended
-      from $T=200$ to $T=600$. The standard TT at $\chi=24$, which looked stable
-      at $T=200$, lost the state afterwards: its $L_2$ error grew from
-      $1.8\times10^{-2}$ to $1.2$. The budget saving at $1024^2$ will be quoted
-      at $T=600$. Most runs end around 27 November; the largest on the long
-      queue, within two weeks.
-\item \textbf{Frozen DNS.} Extension to $\chi=64$, $96$ and $128$, to quote the
-      saving down to $L_2\approx2\times10^{-2}$.
+\item \textbf{Kraichnan: the hybrid advantage holds for the statistics.} All
+      runs are done with the budget rule. At fixed accuracy the hybrid needs
+      $2$--$4$ times fewer parameters than the standard TT
+      (Table~\ref{tab:krsaving}), and the factor is the same whether accuracy
+      means the $L_2$ error or the small-scale statistics. The best head is
+      $N=8$ at $256^2$ and $N=10$ at $512^2$, about half the bits of each axis,
+      as for the cellular flow.
+\item \textbf{The standard TT fakes intermittency.} At low $\chi$ it
+      overestimates the flatness at the smallest separations by up to
+      $6$--$8\times$ and gives heavy-tailed increment PDFs, the artefact found
+      in the compression paper, now under time evolution. At $256^2$, $\xi=2$
+      and $\chi=16$ the hybrid keeps the flatness within about $10\%$ with an
+      $L_2$ error of $8\%$, while the standard TT at a similar budget
+      overestimates it by $75\%$ at $r=2$ and retains $30\%$ of the variance.
+\item \textbf{The budget rule passes its consistency check.} In a stationary
+      run it forces the TT to dissipate, in the scheme's own norm, what is
+      injected; measured, the two agree within $8\%$ at $256^2$.
+\item \textbf{Forced cellular flow at $1024^2$, $T=600$.} All $20$ runs are
+      done. The saving is $3.4\times$ at $L_2=10^{-2}$ and $2.7\times$ at
+      $10^{-3}$, against $2.8\times$ and $2.5\times$ at $T=200$. The standard TT
+      at $\chi=24$, stable at $T=200$, lost the state afterwards ($L_2$ from
+      $1.8\times10^{-2}$ to $1.2$); it needs $\chi=32$.
+\item \textbf{The instability survives the budget rule}
+      (Fig.~\ref{fig:forcedpolicy}). Rerun under the budget rule, the standard
+      TT at $\chi=16$ and $24$ loses the state at the same exponential rate. The
+      rule changes what happens afterwards: the error levels off near $0.3$
+      instead of $1.2$--$1.7$, and the variance ends $17$--$29\%$ low instead of
+      $74$--$117\%$ high. Under plain truncation the injection even turns
+      negative: the field is anti-correlated with its source and is held up by
+      the truncations alone. The hybrid holds the state under both rules.
+\item \textbf{Run-to-run spread.} Identical runs reproduce bit for bit on most
+      cluster nodes. One node type rounds differently, and a compressed run then
+      differs by up to $25\%$ in $L_2$ error. Differences below that level are
+      not significant.
 \end{itemize}
 
-\paragraph{Decisions ahead.}
+\begin{table}[h]
+\caption{Kraichnan: parameters the standard TT needs divided by those the
+hybrid needs, at fixed accuracy. Statistics: flatness at $r=1$--$8$, $S_2$ at
+$r=1$--$32$ and the variance, each within $10$, $5$ or $1\%$ of the dense twin.}
+\label{tab:krsaving}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Grid, $\xi$ & fixed $L_2$ ($10^{-1}$--$10^{-3}$) & fixed statistics & best $N$\\
+\hline
+$256^2$, $\xi=2$ & $2.0$--$2.6$ & $2.2$--$2.6$ & $8$\\
+$256^2$, $\xi=4/3$ & $2.7$ & $2.3$--$3.3$ & $8$--$10$\\
+$512^2$, $\xi=2$ & $2.7$--$2.8$ & $2.5$--$2.7$ & $10$\\
+$512^2$, $\xi=4/3$ & $3.3$--$3.6$ & $3.1$--$4.0$ & $10$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/forced_policy.png}
+\caption{Forced cellular flow held at its steady state, budget rule (solid)
+against plain truncation (dashed), $512^2$ (top, $T=400$) and $1024^2$ (bottom,
+$T=600$). Left pair: standard TT ($N=0$); right pair: hybrid ($N=8$); in each pair
+the $L_2$ error and the error of the steady variance. At $1024^2$ the standard TT
+at $\chi=16$, $24$ loses the state at the same rate under both rules.}
+\label{fig:forcedpolicy}
+\end{figure*}
+
+\paragraph{Next steps.}
 \begin{enumerate}[leftmargin=*]
-\item Whether to rerun the cellular and DNS campaigns with the budget rule,
-      once the Kraichnan control quantifies its effect.
-\item Implicit stepping (Crank--Nicolson), which pairs naturally with the
-      budget rule and removes the advective time-step limit. An iterative TT
+\item \textbf{Saving at $1024^2$ under the budget rule.} The standard TT needs
+      $\chi=32$ to hold the state, so this one run (about $7$ days) completes the
+      comparison.
+\item \textbf{Frozen DNS.} Analyse $\chi=64$--$128$ and quote the saving down to
+      $L_2\approx2\times10^{-2}$.
+\item \textbf{Kraichnan write-up} in the benchmark report, and longer runs at
+      $512^2$, $\xi=2$, where the standard TT's error was still growing at
+      $T=20$.
+\item \textbf{Implicit stepping (Crank--Nicolson).} It removes the advective
+      time-step limit, and its discrete variance identity is exactly the
+      physical budget, so the rule adds no numerical damping. An iterative TT
       solver (AMEn or ALS) becomes the core operation, with the rule applied at
       the end of each step.
-\item The production geometry, $4096^2$: a step costs $7.3$~h at $\chi=24$,
-      and the dense reference is cached.
-\item 2D Navier--Stokes in vorticity form. It reuses the whole stack plus a
-      Poisson solve, makes transport nonlinear, and brings two quadratic
+\item \textbf{The production geometry, $4096^2$}, the resolution of the
+      compression paper. A step costs $7.3$~h at $\chi=24$ with the present
+      explicit scheme, and the dense reference is cached.
+\item \textbf{2D Navier--Stokes in vorticity form.} It reuses the whole stack
+      plus a Poisson solve, makes transport nonlinear, and brings two quadratic
       invariants (energy and enstrophy), to which the budget rule extends
       directly.
 \end{enumerate}
@@ -708,7 +780,8 @@ the rank-2 velocity keeps the MPO--MPS products small.
       as a next step. A steady 2D velocity has closed streamlines and cannot stir
       chaotically, which is why the Kraichnan model was added.
 \item \textbf{The $1024^2$ saving of $2.5$--$2.8\times$ was measured at
-      $T=200$} and is provisional; see the status above.
+      $T=200$.} At $T=600$ it is $2.7$--$3.4\times$, because the standard TT at
+      $\chi=24$ loses the state after $T=200$.
 \item \textbf{Lossless configurations were removed.} A bond dimension at or above
       the geometric bound stores the field exactly at $\rho\ge1$ (for example
       $N=12$ at $512^2$ with $\chi\ge64$). Such runs carry no information about
