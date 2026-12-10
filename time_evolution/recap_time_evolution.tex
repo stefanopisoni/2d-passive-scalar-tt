@@ -751,8 +751,9 @@ at $\chi=16$, $24$ loses the state at the same rate under both rules.}
       solver (AMEn or ALS) becomes the core operation, with the rule applied at
       the end of each step.
 \item \textbf{The production geometry, $4096^2$}, the resolution of the
-      compression paper. A step costs $7.3$~h at $\chi=24$ with the present
-      explicit scheme, and the dense reference is cached.
+      compression paper. With the present explicit scheme a step costs about
+      $1$~s at $\chi=24$ and $1.8$~s at $\chi=32$, so a decaying run to $T=8$
+      takes $7.3$ and $13.3$~h; the dense reference is cached.
 \item \textbf{2D Navier--Stokes in vorticity form.} It reuses the whole stack
       plus a Poisson solve, makes transport nonlinear, and brings two quadratic
       invariants (energy and enstrophy), to which the budget rule extends
