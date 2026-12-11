@@ -19,6 +19,8 @@
 #   sbatch --array=1-8 --cpus-per-task=4 --mem=32G submit_gonogo.slurm rr_comp
 #   sbatch --array=1-4 --cpus-per-task=4 --mem=48G submit_gonogo.slurm vc
 #   sbatch --array=1-4 submit_gonogo.slurm smoke        # minutes, before the above
+#   sbatch --array=1-6 --mem=48G submit_gonogo.slurm cost  # substep wall time, 1024^2-4096^2
+#   sbatch --array=7 --time=30 submit_gonogo.slurm cost    # its smoke test at 256^2
 #   sbatch --time=30 --mem=8G submit_gonogo.slurm plot  # figures_gonogo/, any time
 #
 # ts       timestep_test.py: Kraichnan 256^2 and 512^2 (xi = 2, 4/3) from the
@@ -109,6 +111,15 @@ vc)
     ARGS=(--L "${L}" --theta "${DNS}/theta.00059" --label "VC${L}")
     [[ "${PSI}" == psi ]] && ARGS+=(--psi "${RUN_ROOT}/results/psi_dns_L${L}.npy")
     run velocity_compression.py "${ARGS[@]}"
+    ;;
+cost)
+    export PSCALAR_RESULTS="${RUN_ROOT}/results"
+    CASES=( "10 0" "10 10" "11 0" "11 10" "12 0" "12 10" "8 0" )
+    read -r L N <<< "${CASES[$((TASK - 1))]}"
+    SRC="${SPIN}/spin_L$(( L < 11 ? L : 11 ))_xi43.npy"
+    CHIS=()
+    [[ "${L}" == 8 ]] && CHIS=(--chis 16 32 --stop 60)    # smoke test
+    run step_cost.py --L "${L}" --N "${N}" --init "${SRC}" ${CHIS[@]+"${CHIS[@]}"} --label "L${L}_N${N}"
     ;;
 plot)
     export PSCALAR_RESULTS="${RUN_ROOT}/results" PSCALAR_FIGS="${RUN_ROOT}/figures_gonogo"

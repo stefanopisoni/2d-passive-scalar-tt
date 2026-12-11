@@ -271,13 +271,96 @@ def rank():
     fig.tight_layout()
     fig.savefig(os.path.join(FIGS, "gonogo_rank.png"))
     plt.close(fig)
+    return table
+
+
+# --------------------------------------------------------------------------
+# 4. cost of a run: substep time at the chi the rank test asks for
+# --------------------------------------------------------------------------
+def loglog_at(x, y, x0):
+    """y(x0) by log-log interpolation; beyond the data, the slope of the last two points."""
+    lx, ly = np.log(np.asarray(x, float)), np.log(np.asarray(y, float))
+    if len(lx) == 1:
+        return float(np.exp(ly[0])), x0 > x[0]
+    if x0 <= x[-1]:
+        return float(np.exp(np.interp(np.log(x0), lx, ly))), False
+    s = (ly[-1] - ly[-2]) / (lx[-1] - lx[-2])
+    return float(np.exp(ly[-1] + s * (np.log(x0) - lx[-1]))), True
+
+
+def cost(table):
+    runs = {}
+    for f in sorted(glob.glob(os.path.join(RESULTS, "step_cost", "sc_L*_N*.npz"))):
+        d = np.load(f, allow_pickle=False)
+        if "chi" in d:
+            runs[(int(d["L"]), int(d["N"]))] = d
+    if not runs:
+        return
+    fig, axs = plt.subplots(1, 3, figsize=(11, 3.4))
+    for (L, N), d in sorted(runs.items()):
+        c = L_COLOR.get(L, "k")
+        axs[0].loglog(d["chi"], d["t_step"], "-" if N == 0 else "--", marker="o", ms=3,
+                      color=c, label=f"{2 ** L}$^2$, N={N}")
+        if N == 0:
+            axs[0].axhline(float(d["t_dense"]), color=c, ls=":", lw=0.8)
+    axs[0].set_xticks([16, 32, 64, 128, 256, 512], ["16", "32", "64", "128", "256", "512"])
+    axs[0].xaxis.set_minor_formatter(plt.NullFormatter())
+    axs[0].set_xlabel(r"bond cap $\chi$")
+    axs[0].set_ylabel("wall time per SSPRK3 substep (s)")
+    axs[0].set_title("substep cost, 1 thread (dotted: dense)")
+    axs[0].legend(fontsize=6)
+
+    # chi needed at each grid: measured where the rank test has the grid, else
+    # extrapolated from the last three grids (linear in log chi against L)
+    print("\n== projected wall time per unit simulated time, N=0 (x: extrapolated)")
+    print(f"{'n':>5s} {'xi':>4s} {'L2':>5s} {'chi':>6s} {'t_sub(s)':>9s} {'sub/time':>9s} "
+          f"{'TT h/time':>10s} {'dense h/time':>12s} {'TT/dense':>9s}")
+    for k, (xt, ax) in enumerate((("2", axs[1]), ("43", axs[2]))):
+        Lr = sorted(L for (L, x) in table if x == xt)
+        for i, t in enumerate(TARGETS):
+            col = plt.cm.plasma(0.15 + 0.3 * i)
+            xs, ys, ext = [], [], []
+            for L in sorted({L for (L, N) in runs if N == 0 and L >= 10}):
+                d = runs[(L, 0)]
+                per_time = float(d[f"xi{xt}_per_time"])
+                if L in Lr:
+                    chi, x1 = float(np.nanmean(table[(L, xt)][0][:, i])), False
+                else:
+                    use = Lr[-3:]
+                    mu = [np.log(np.nanmean(table[(l, xt)][0][:, i])) for l in use]
+                    chi, x1 = float(np.exp(np.polyval(np.polyfit(use, mu, 1), L))), True
+                ts, x2 = loglog_at(d["chi"], d["t_step"], chi)
+                tt_h, dn_h = ts * per_time / 3600, float(d["t_dense"]) * per_time / 3600
+                xs.append(2 ** L)
+                ys.append(tt_h)
+                ext.append(x1 or x2)
+                print(f"{2 ** L:5d} {xt:>4s} {t:5.2g} {chi:6.0f}{'x' if x1 else ' '} "
+                      f"{ts:9.3g}{'x' if x2 else ' '} {per_time:9.0f} {tt_h:10.3g} "
+                      f"{dn_h:12.3g} {tt_h / dn_h:9.0f}")
+                if i == 0:
+                    ax.plot(2 ** L, dn_h, "k_", ms=12, mew=2,
+                            label="dense" if L == 10 else None)
+            ax.plot(xs, ys, "-", color=col, label=f"TT, $L^2={t:g}$")
+            for x, y, e in zip(xs, ys, ext):
+                ax.plot(x, y, "o", color=col, mfc="white" if e else col, ms=4)
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("log")
+        ax.set_xlabel("grid n")
+        ax.set_ylabel("wall hours per unit simulated time")
+        ax.set_title(f"Kraichnan {XI_NAME[xt]}, N=0 (open: extrapolated)")
+        ax.legend(fontsize=6)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIGS, "gonogo_cost.png"))
+    plt.close(fig)
 
 
 def main():
     os.makedirs(FIGS, exist_ok=True)
     timestep()
     velocity()
-    rank()
+    table = rank()
+    if table:
+        cost(table)
     print(f"\nfigures in {FIGS}")
 
 
