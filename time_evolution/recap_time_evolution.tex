@@ -38,7 +38,7 @@ between the two is the effect of compression alone. Three results are
 established: the rank of the field stays bounded in a genuine cascade; at fixed
 accuracy the hybrid encoding needs $1.4$--$4$ times fewer parameters than a
 standard TT; and at $1024^2$ the standard TT loses a forced steady state that the
-hybrid encoding holds. This revision adds three things. First, a rule that makes
+hybrid encoding holds. This revision adds four things. First, a rule that makes
 compression physically consistent for any time stepper: each compressed update
 is projected so that the mass and the variance of the scalar obey their physical
 budgets. Second, the Kraichnan model: a synthetic random velocity, cheap in TT
@@ -47,7 +47,11 @@ the hybrid needs $2$--$4$ times fewer parameters, by the same factor at fixed
 pointwise error and at fixed small-scale statistics, while the standard TT
 develops spurious intermittency. Third, the $1024^2$ instability of the standard
 TT persists under the budget rule; it belongs to the compressed dynamics, and the
-rule only lowers the level at which it saturates.
+rule only lowers the level at which it saturates. Fourth, tests that price the
+next steps: Crank--Nicolson allows no larger step than the explicit scheme at
+equal accuracy, the DNS vorticity is the least compressible field, and at the
+bond caps that an $L_2$ error of $10^{-2}$ needs, the TT stepper is $26$--$70$
+times slower than the dense one on one thread up to $4096^2$.
 \end{abstract}
 
 \maketitle
@@ -735,30 +739,126 @@ at $\chi=16$, $24$ loses the state at the same rate under both rules.}
 \label{fig:forcedpolicy}
 \end{figure*}
 
+\paragraph{Decision tests.} Before committing to an implicit stepper, a
+Navier--Stokes solver or the $4096^2$ geometry, four tests measured what each
+would gain. None of them evolves a compressed field.
+\begin{itemize}
+\item \textbf{Time step (Fig.~\ref{fig:gonogots}).} Dense Kraichnan runs at
+      $256^2$ and $512^2$ to $T=10$, every variant driven by the same velocity
+      draws and compared with SSPRK3 at a quarter of the production step. At
+      equal Courant number Crank--Nicolson is $3$--$5$ times less accurate than
+      SSPRK3, and at large steps it accumulates variance at small scales: at
+      $512^2$, $\xi=2$, seven times fewer steps than production give an $L_2$
+      error of $20\%$ and a scalar dissipation $4\%$ high, fourteen times fewer
+      give $42\%$ and $13\%$. An implicit TT solver
+      pays off only if its usable step is about ten times the explicit one, so
+      the explicit scheme stays. SSPRK3 at $C=1$ halves the cost of the
+      production setting ($C=0.5$); after $T=10$ its $L_2$ error is $0.7\%$ and
+      its dissipation $2\%$ low at $\xi=2$, and $0.05\%$ and $0.5\%$ at
+      $\xi=4/3$.
+\item \textbf{DNS velocity (Fig.~\ref{fig:gonogovc}).} A TT Navier--Stokes
+      solver evolves the vorticity, so its cost is set by how well the vorticity
+      compresses. On the DNS snapshot of the compression paper, spectrally
+      coarsened to $1024^2$, the streamfunction reaches $L_2=10^{-2}$ at
+      $\rho=2.6\%$; the velocity needs $\rho\approx0.45$ for $10^{-1}$, and the
+      vorticity keeps an error above $40\%$ at $\rho\approx1$. Coarsening leaves
+      inertial-range structure at the grid scale, as the scalar shows: it is
+      incompressible from $512^2$ to $2048^2$ and reaches $10^{-1}$ at
+      $\rho=6.9\%$ and $10^{-2}$ at $\rho=39\%$ at its native $4096^2$. The
+      vorticity is the least compressible field at every grid tested, so at
+      $4096^2$ it is expected to need at least the scalar's $39\%$ at
+      $10^{-2}$, against the $5$--$10\%$ a solver would need to be worthwhile.
+      The native $4096^2$ velocity is the remaining check.
+\item \textbf{Rank against resolution (Fig.~\ref{fig:gonogorank}).} Stationary
+      Kraichnan fields from $256^2$ to $2048^2$, four snapshots each. The bond cap
+      needed at fixed $L_2$ error grows by a factor of $1.65$--$1.8$ per grid
+      doubling: at $10^{-2}$ from $37$ to $201$ ($\xi=2$) and from $47$ to $215$
+      ($\xi=4/3$). The parameter fraction falls: at $10^{-2}$ from $12$ to
+      $4.8\%$ ($\xi=2$) and from $15$ to $4.6\%$ ($\xi=4/3$); at $10^{-1}$ from
+      $4.0$ to $1.1\%$ and from $4.2$ to $0.4\%$. Extrapolated, $4096^2$ needs
+      $\chi\approx360$ at $10^{-2}$ for both exponents, within the range
+      $\chi=50$--$1000$ of the compression paper.
+\item \textbf{Wall time (Fig.~\ref{fig:gonogocost}).} One SSPRK3 substep on one
+      thread, standard TT ($N=0$) against the dense solver. The dense substep
+      takes $0.21$, $2.1$ and $8.3$~s at $1024^2$, $2048^2$ and $4096^2$. The TT
+      substep grows roughly as $\chi^{2.3}$ and only weakly with the grid:
+      $\chi=32$ takes $0.7$--$1.0$~s and $\chi=128$ takes $14$--$26$~s on all
+      three grids, and a head of $N=10$ changes this by less than $20\%$. The TT
+      substep is the cheaper one below $\chi\approx16$ at $1024^2$, $45$ at
+      $2048^2$ and $80$ at $4096^2$. At the bond caps of the rank test, a TT run
+      at $L_2=10^{-2}$ is $26$--$70$ times slower than the dense run on every
+      grid, with no clear trend in resolution; at $4096^2$ it would take
+      $750$--$810$~h per unit simulated time against $20$--$22$~h. At
+      $3\times10^{-2}$ the factor is $7$--$26$. Only at $10^{-1}$ and $\xi=4/3$
+      do the two match ($15$~h against $20$~h at $4096^2$). The bond caps come
+      from compressing dense fields, so they are a lower bound for an evolved
+      field, and the dense solver is untuned numpy; both favour the TT. At these
+      grids the gain of the encoding lies in storage, with $\rho\approx5\%$ at
+      $10^{-2}$ at $2048^2$.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/gonogo_timestep.png}
+\caption{Time step. Top left: $L_2$ error at $T=10$ against the reference for
+SSPRK3 (solid) and Crank--Nicolson (dashed), Kraichnan at $256^2$ and $512^2$.
+Top centre and bottom left: second-half mean of the scalar dissipation and of the
+flatness at $r=\Delta x$, relative to the reference. Top right: the decaying
+cellular flow. Bottom centre and right: second-half spectra relative to the
+reference at $512^2$.}
+\label{fig:gonogots}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/gonogo_velocity.png}
+\caption{DNS fields. Left: best $L_2$ error at each parameter fraction for the
+streamfunction, velocity, vorticity and scalar at $1024^2$ (dotted: $512^2$),
+after spectral coarsening of the $4096^2$ snapshot. Centre: the scalar from
+$512^2$ to its native $4096^2$. Right: parameter fraction at SVD tolerance
+$10^{-2}$, best head.}
+\label{fig:gonogovc}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/gonogo_rank.png}
+\caption{Stationary Kraichnan fields. Bond cap ($N=0$) and parameter fraction
+(best $N$) needed for $L_2=10^{-1}$, $3\times10^{-2}$ and $10^{-2}$, mean and
+range over four snapshots; right pair: best error at each parameter fraction.}
+\label{fig:gonogorank}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/gonogo_cost.png}
+\caption{Wall time on one thread. Left: one SSPRK3 substep against the bond cap,
+standard TT (solid) and hybrid with $N=10$ (dashed), with the dense substep
+dotted in the colour of its grid. Centre and right: wall hours per unit
+simulated time for the standard TT at the bond caps that the rank test needs for
+$L_2=10^{-1}$, $3\times10^{-2}$ and $10^{-2}$ (Fig.~\ref{fig:gonogorank}),
+against the dense solver. Open symbols use bond caps extrapolated to $4096^2$.}
+\label{fig:gonogocost}
+\end{figure*}
+
 \paragraph{Next steps.}
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Saving at $1024^2$ under the budget rule.} The standard TT needs
-      $\chi=32$ to hold the state, so this one run (about $7$ days) completes the
-      comparison.
+\item \textbf{Decide on $4096^2$.} At $L_2=10^{-2}$ a TT run costs about
+      $800$~h per unit simulated time on one thread, $37$ times the dense run;
+      a faster MPO--MPS product would have to gain that factor before such a run
+      pays. At $10^{-1}$ and $\xi=4/3$ it costs $15$~h, about the dense cost.
+\item \textbf{The native $4096^2$ DNS velocity}, to confirm the Navier--Stokes
+      decision. The files are on the external data drive.
 \item \textbf{Frozen DNS.} Analyse $\chi=64$--$128$ and quote the saving down to
       $L_2\approx2\times10^{-2}$.
 \item \textbf{Kraichnan write-up} in the benchmark report, and longer runs at
       $512^2$, $\xi=2$, where the standard TT's error was still growing at
       $T=20$.
-\item \textbf{Implicit stepping (Crank--Nicolson).} It removes the advective
-      time-step limit, and its discrete variance identity is exactly the
-      physical budget, so the rule adds no numerical damping. An iterative TT
-      solver (AMEn or ALS) becomes the core operation, with the rule applied at
-      the end of each step.
-\item \textbf{The production geometry, $4096^2$}, the resolution of the
-      compression paper. With the present explicit scheme a step costs about
-      $1$~s at $\chi=24$ and $1.8$~s at $\chi=32$, so a decaying run to $T=8$
-      takes $7.3$ and $13.3$~h; the dense reference is cached.
-\item \textbf{2D Navier--Stokes in vorticity form.} It reuses the whole stack
-      plus a Poisson solve, makes transport nonlinear, and brings two quadratic
-      invariants (energy and enstrophy), to which the budget rule extends
-      directly.
 \end{enumerate}
+The standard-TT run at $\chi=32$ that would complete the $1024^2$ budget-rule
+comparison (about $7$ days) is not planned: the existing runs already bound the
+saving at $\gtrsim2.4\times$ at $L_2=10^{-2}$ and $\gtrsim1.6\times$ at
+$10^{-3}$.
 
 % =========================================================================
 \section{Corrections to earlier statements}
@@ -783,6 +883,9 @@ at $\chi=16$, $24$ loses the state at the same rate under both rules.}
 \item \textbf{The $1024^2$ saving of $2.5$--$2.8\times$ was measured at
       $T=200$.} At $T=600$ it is $2.7$--$3.4\times$, because the standard TT at
       $\chi=24$ loses the state after $T=200$.
+\item \textbf{Crank--Nicolson does not remove the time-step limit.} The
+      previous version said it does. It removes the stability limit only; its
+      accuracy limits it to about the explicit step (Fig.~\ref{fig:gonogots}).
 \item \textbf{Lossless configurations were removed.} A bond dimension at or above
       the geometric bound stores the field exactly at $\rho\ge1$ (for example
       $N=12$ at $512^2$ with $\chi\ge64$). Such runs carry no information about
@@ -792,8 +895,10 @@ at $\chi=16$, $24$ loses the state at the same rate under both rules.}
       truncation-loss diagnostic wrong by four orders of magnitude, because it
       summed right-hand-side compressions; the advantage first quoted as an
       error ratio at fixed budget ($7.6$--$90\times$) instead of the budget ratio
-      at fixed accuracy ($1.8$--$2.5\times$); and $4096^2$ wrongly described as
-      out of reach.
+      at fixed accuracy ($1.8$--$2.5\times$); and a $4096^2$ step quoted at
+      $7.3$~h, which is the duration of a whole decaying run at $\chi=24$ (the
+      cost at the bond caps a given accuracy needs is in
+      Fig.~\ref{fig:gonogocost}).
 \end{itemize}
 
 \appendix
